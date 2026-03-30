@@ -56,7 +56,14 @@ from tau2.domains.telecom.environment import (
 from tau2.environment.environment import Environment
 from tau2.user.user_simulator import DummyUser, UserSimulator
 from tau2.user.user_simulator_base import FullDuplexUser, HalfDuplexUser
-from tau2.user.user_simulator_streaming import VoiceStreamingUserSimulator
+
+try:
+    from tau2.user.user_simulator_streaming import VoiceStreamingUserSimulator
+except ModuleNotFoundError as exc:
+    VoiceStreamingUserSimulator = None
+    _VOICE_REGISTRY_IMPORT_ERROR = exc
+else:
+    _VOICE_REGISTRY_IMPORT_ERROR = None
 
 
 class RegistryInfo(BaseModel):
@@ -283,9 +290,15 @@ try:
     # User implementations
     registry.register_user(UserSimulator, "user_simulator")
     registry.register_user(DummyUser, "dummy_user")
-    registry.register_user(
-        VoiceStreamingUserSimulator, "voice_streaming_user_simulator"
-    )
+    if VoiceStreamingUserSimulator is not None:
+        registry.register_user(
+            VoiceStreamingUserSimulator, "voice_streaming_user_simulator"
+        )
+    else:
+        logger.warning(
+            "Skipping voice_streaming_user_simulator registration: {}",
+            _VOICE_REGISTRY_IMPORT_ERROR,
+        )
 
     # Agent factories
     registry.register_agent_factory(create_llm_agent, "llm_agent")

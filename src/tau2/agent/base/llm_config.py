@@ -7,6 +7,7 @@ Used by both agents and user simulators.
 
 from copy import deepcopy
 from typing import Optional
+from uuid import uuid4
 
 from loguru import logger
 
@@ -37,6 +38,15 @@ class LLMConfigMixin:
         super().__init__(*args, **kwargs)
         self.llm = llm
         self.llm_args = deepcopy(llm_args) if llm_args is not None else {}
+        if llm is not None and (
+            llm.startswith("mlx_local://")
+            or llm.startswith("mlx://")
+            or llm.startswith("/")
+        ):
+            self.llm_args.setdefault(
+                "runtime_session_id",
+                f"{self.__class__.__name__.lower()}-{uuid4()}",
+            )
 
     def set_seed(self, seed: int):
         """Set the seed for the LLM."""

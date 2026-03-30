@@ -2,9 +2,9 @@
 User module exports.
 """
 
+from importlib import import_module
 import warnings
 
-from tau2.user.user_simulator import DummyUser, UserSimulator, VoiceUserSimulator
 from tau2.user.user_simulator_base import (
     FullDuplexUser,
     FullDuplexVoiceUser,
@@ -13,7 +13,16 @@ from tau2.user.user_simulator_base import (
     UserState,
     ValidUserInputMessage,
 )
-from tau2.user.user_simulator_streaming import VoiceStreamingUserSimulator
+
+_LAZY_EXPORTS = {
+    "DummyUser": ("tau2.user.user_simulator", "DummyUser"),
+    "UserSimulator": ("tau2.user.user_simulator", "UserSimulator"),
+    "VoiceUserSimulator": ("tau2.user.user_simulator", "VoiceUserSimulator"),
+    "VoiceStreamingUserSimulator": (
+        "tau2.user.user_simulator_streaming",
+        "VoiceStreamingUserSimulator",
+    ),
+}
 
 # =============================================================================
 # DEPRECATION ALIASES
@@ -29,6 +38,12 @@ def __getattr__(name: str):
         "BaseStreamingUser": ("FullDuplexUser", FullDuplexUser),
         "BaseVoiceUser": ("HalfDuplexVoiceUser", HalfDuplexVoiceUser),
     }
+
+    if name in _LAZY_EXPORTS:
+        module_name, attr_name = _LAZY_EXPORTS[name]
+        value = getattr(import_module(module_name), attr_name)
+        globals()[name] = value
+        return value
 
     if name in deprecated_aliases:
         new_name, new_class = deprecated_aliases[name]

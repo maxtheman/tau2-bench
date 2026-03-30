@@ -1,3 +1,4 @@
+import importlib
 import warnings
 
 from tau2.agent.base.llm_config import LLMConfigMixin
@@ -20,8 +21,6 @@ from tau2.agent.base_agent import (
     ValidAgentInputMessage,
 )
 from tau2.agent.llm_agent import LLMAgent, LLMAgentState, LLMGTAgent, LLMSoloAgent
-from tau2.voice.audio_native.openai import OpenAIRealtimeProvider
-from tau2.voice.audio_native.openai.provider import OpenAIVADMode
 
 # =============================================================================
 # DEPRECATION ALIASES
@@ -49,6 +48,15 @@ def __getattr__(name: str):
             stacklevel=2,
         )
         return new_class
+
+    if name in {"OpenAIRealtimeProvider", "OpenAIVADMode"}:
+        if name == "OpenAIRealtimeProvider":
+            module = importlib.import_module("tau2.voice.audio_native.openai")
+        else:
+            module = importlib.import_module("tau2.voice.audio_native.openai.provider")
+        value = getattr(module, name)
+        globals()[name] = value
+        return value
 
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 

@@ -33,8 +33,15 @@ from tau2.registry import Registry, registry
 from tau2.run import run_domain
 from tau2.user.user_simulator import UserSimulator
 from tau2.user.user_simulator_base import FullDuplexUser, HalfDuplexUser
-from tau2.user.user_simulator_streaming import VoiceStreamingUserSimulator
 from tau2.utils.display import ConsoleDisplay, MarkdownDisplay
+
+try:
+    from tau2.user.user_simulator_streaming import VoiceStreamingUserSimulator
+except ModuleNotFoundError as exc:
+    VoiceStreamingUserSimulator = None
+    _VOICE_IMPORT_ERROR = exc
+else:
+    _VOICE_IMPORT_ERROR = None
 
 # =============================================================================
 # DEPRECATION ALIASES

@@ -6,6 +6,7 @@ conversation participants with support for half-duplex, full-duplex,
 streaming, and voice communication.
 """
 
+import importlib
 import warnings
 
 # LLM configuration mixin
@@ -38,9 +39,6 @@ from tau2.agent.base.streaming_utils import (
     format_transcript_comparison,
     merge_audio_script_gold,
 )
-
-# Voice components
-from tau2.agent.base.voice import VoiceMixin, VoiceState
 
 # =============================================================================
 # DEPRECATION ALIASES
@@ -99,3 +97,12 @@ __all__ = [
     "BaseStreamingParticipant",
     "BaseVoiceParticipant",
 ]
+
+
+def __getattr__(name: str):
+    if name in {"VoiceMixin", "VoiceState"}:
+        voice_module = importlib.import_module("tau2.agent.base.voice")
+        value = getattr(voice_module, name)
+        globals()[name] = value
+        return value
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
