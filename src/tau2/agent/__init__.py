@@ -98,9 +98,6 @@ __all__ = [
     "LLMAgentState",
     "LLMGTAgent",
     "LLMSoloAgent",
-    # Audio Native
-    "OpenAIRealtimeProvider",
-    "OpenAIVADMode",
     # Deprecated aliases (kept for backward compatibility)
     "BaseConversationParticipant",
     "BaseStreamingParticipant",

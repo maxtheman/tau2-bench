@@ -29,18 +29,9 @@ from tau2.orchestrator.orchestrator import Orchestrator
 from tau2.registry import registry
 from tau2.user.user_simulator import DummyUser, UserSimulator
 from tau2.user.user_simulator_base import FullDuplexUser, HalfDuplexUser
-
-try:
-    from tau2.user.user_simulator_streaming import VoiceStreamingUserSimulator
-    from tau2.user_simulation_voice_presets import (
-        get_or_load_task_voice_config,
-    )
-except ModuleNotFoundError as exc:
-    VoiceStreamingUserSimulator = None
-    get_or_load_task_voice_config = None
-    _VOICE_BUILD_IMPORT_ERROR = exc
-else:
-    _VOICE_BUILD_IMPORT_ERROR = None
+from tau2.user_simulation_voice_presets import (
+    get_or_load_task_voice_config,
+)
 
 # =============================================================================
 # Low-level build functions (no RunConfig needed)
@@ -228,11 +219,6 @@ def build_voice_user(
     Returns:
         A fully constructed VoiceStreamingUserSimulator.
     """
-    if VoiceStreamingUserSimulator is None or get_or_load_task_voice_config is None:
-        raise ModuleNotFoundError(
-            "Voice user build requested, but optional voice dependencies are unavailable."
-        ) from _VOICE_BUILD_IMPORT_ERROR
-
     if domain is None:
         domain = environment.get_domain_name()
 
@@ -282,6 +268,8 @@ def build_voice_user(
     user_instructions = str(task.user_scenario)
     if hallucination_feedback:
         user_instructions += f"\n\n{hallucination_feedback}"
+
+    from tau2.user.user_simulator_streaming import VoiceStreamingUserSimulator
 
     return VoiceStreamingUserSimulator(
         tools=user_tools,
